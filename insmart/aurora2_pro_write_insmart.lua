@@ -39,6 +39,20 @@ local CURVE_HEATING = {
 	HL8 = 16
 }
 
+-- Maps the CURVE_HEATING enum (arg:user_curve_heating) to the device's p_370 value.
+-- p_370: 0 Uit, 1-8 HH1-HH8, 9-10 UNKNOWN, 11-18 LH1-LH8
+local function curve_heating_to_bdk_value(curve_heating)
+	if curve_heating == CURVE_HEATING.OFF then
+		return 0
+	elseif curve_heating >= CURVE_HEATING.HH1 and curve_heating <= CURVE_HEATING.HH8 then
+		return curve_heating
+	elseif curve_heating >= CURVE_HEATING.HL1 and curve_heating <= CURVE_HEATING.HL8 then
+		return curve_heating + 2
+	end
+
+	error("Aurora 2 does not support heating curve: " .. tostring(curve_heating))
+end
+
 return function(current_data, parameter_name, new_value)
 	local mappings = {
 		enum_f32_operating_mode = function(current_data, value)
@@ -125,10 +139,10 @@ return function(current_data, parameter_name, new_value)
 				if not custom_heating_curve_on then
 					table.insert(changes, { "418", 0 })
 				end
-				if not mode == 1 then -- 1 = heating
+				if mode ~= 1 then -- 1 = heating
 					table.insert(changes, { "363", 1 })
 				end
-				if not curve_heating == 18 then -- LH8
+				if curve_heating ~= 18 then -- LH8
 					table.insert(changes, { "370", 18 })
 				end
 
@@ -142,11 +156,13 @@ return function(current_data, parameter_name, new_value)
 				if custom_heating_curve_on then
 					table.insert(changes, { "418", 1 })
 				end
-				if not mode == 1 then -- 1 = heating
+				if mode ~= 1 then -- 1 = heating
 					table.insert(changes, { "363", 1 })
 				end
-				if not curve_heating == curve_heating_to_bdk_value(chosen_curve_heating) then -- TODO
-					table.insert(changes, { "370", curve_heating_to_bdk_value(chosen_curve_heating) })
+
+				local bdk_curve_heating = curve_heating_to_bdk_value(chosen_curve_heating)
+				if curve_heating ~= bdk_curve_heating then
+					table.insert(changes, { "370", bdk_curve_heating })
 				end
 
 				return changes
@@ -159,13 +175,13 @@ return function(current_data, parameter_name, new_value)
 				if custom_heating_curve_on then
 					table.insert(changes, { "418", 1 })
 				end
-				if not mode == 0 then -- 0 = cooling
+				if mode ~= 0 then -- 0 = cooling
 					table.insert(changes, { "363", 0 })
 				end
-				if not curve_cooling == 18 then -- 18 = CL8
+				if curve_cooling ~= 18 then -- 18 = CL8
 					table.insert(changes, { "369", 18 })
 				end
-				if not operation_in_outlet == 1 then -- 1 = outlet
+				if operation_in_outlet ~= 1 then -- 1 = outlet
 					table.insert(changes, { "371", 1 })
 				end
 
@@ -179,13 +195,13 @@ return function(current_data, parameter_name, new_value)
 				if custom_heating_curve_on then
 					table.insert(changes, { "418", 1 })
 				end
-				if not curve_heating == 0 then -- 0 = Off
+				if curve_heating ~= 0 then -- 0 = Off
 					table.insert(changes, { "370", 0 })
 				end
-				if not set_water_temp_heating == chosen_set_temp_heating then
+				if set_water_temp_heating ~= chosen_set_temp_heating then
 					table.insert(changes, { "593", chosen_set_temp_heating })
 				end
-				if not sound_mode == 0 then -- 0 = standard
+				if sound_mode ~= 0 then -- 0 = standard
 					table.insert(changes, { "368", 0 })
 				end
 
@@ -200,21 +216,22 @@ return function(current_data, parameter_name, new_value)
 			-- 1 boost
 			-- 2 silent
 
+			local target
 			if value == SOUND_MODE.STANDARD then
-				if not sound_mode == 0 then
-					return { { "368", 0 } }
-				end
+				target = 0
 			elseif value == SOUND_MODE.SILENT then
-				if not sound_mode == 2 then
-					return { { "368", 2 } }
-				end
+				target = 2
 			elseif value == SOUND_MODE.BOOST then
-				if not sound_mode == 1 then
-					return { { "368", 1 } }
-				end
+				target = 1
 			else
 				error("Aurora 2 does not support sound mode: " .. value)
 			end
+
+			if sound_mode ~= target then
+				return { { "368", target } }
+			end
+
+			return {}
 		end,
 	}
 
