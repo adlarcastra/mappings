@@ -2,6 +2,15 @@
 -- Module provider:   Insmart
 -- raw insmart data -> intermediate representation
 
+local OPERATING_PRESET = {
+	CUSTOM              = 0,       -- read only: device matches no preset (manual change, failed rollback, ...)
+	OFF                 = 1,       -- power off
+	HEATING_THERMOSTAT  = 2,       -- power on, mode heating, zone1high custom, zone1low custom, typetempsetting heatingcurvecontrol
+	HEATING_WEATHER     = 3,       -- power on, mode heating, zone1high customerchoice, zone1low customerchoice, typetempsetting heatingcurvecontrol
+	ACTIVE_COOLING      = 4,       -- power on, mode cooling
+	HEATING_UP_PROTOCOL = 5,       -- power on, typetempsetting targetlwt
+}
+
 return function(p)
 	local hz_f32_compressor_frequency = p.p_325:unwrap_or(0.0)
 	local degrees_f32_supply_temp = p.p_290:unwrap_or(0.0)

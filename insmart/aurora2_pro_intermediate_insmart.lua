@@ -3,12 +3,12 @@
 -- raw insmart data -> intermediate representation
 
 local OPERATING_PRESET = {
-	CUSTOM              = 0, -- read only: device matches no preset (manual change, failed rollback, ...)
-	OFF                 = 1, -- power off
-	HEATING_THERMOSTAT  = 2, -- power on, l27 0, mode heating, heating curve lh8,
-	HEATING_WEATHER     = 3, -- power on, l27 1, mode heating, chosen heating curve
-	COOLING             = 4, -- power on, l27 1, mode cooling, heating curve cl9, p116 outlet
-	HEATING_UP_PROTOCOL = 5, -- power on, l27 1, heating curve off, set temp customer, sound mode standard
+	CUSTOM              = 0,       -- read only: device matches no preset (manual change, failed rollback, ...)
+	OFF                 = 1,       -- power off
+	HEATING_THERMOSTAT  = 2,       -- power on, l27 0, mode heating, heating curve lh8,
+	HEATING_WEATHER     = 3,       -- power on, l27 1, mode heating, chosen heating curve
+	ACTIVE_COOLING      = 4,       -- power on, l27 1, mode cooling, heating curve cl9, p116 outlet
+	HEATING_UP_PROTOCOL = 5,       -- power on, l27 1, heating curve off, set temp customer, sound mode standard
 }
 
 local HEATING_MODE = {
@@ -98,6 +98,10 @@ return function(p)
 	-- 3 UNKNOWN
 	-- 4 UNKNOWN
 	-- 5 heating and warm water
+
+	local operation_in_outlet = p.p_371
+	-- 0 Inlet
+	-- 1 Outlet
 
 	if mode == 0 then
 		-- Aurora 2 updates these automatically if there is a heating curve active
