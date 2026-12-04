@@ -1,0 +1,8 @@
+[package]
+name = "mappings-tests"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+translator = { git = "https://github.com/adlarcastra/translator-lua", rev = "078ac4ad51f0284fab1d68d8307ed14315debaef" }

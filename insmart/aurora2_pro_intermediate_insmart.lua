@@ -27,6 +27,41 @@ local SOUND_MODE = {
 	BOOST = 3,
 }
 
+-- Reverse of aurora2_pro_write_insmart.lua's enum_f32_operating_mode: given the current raw
+-- state, figure out which OPERATING_PRESET (if any) it matches. Mirrors the same condition
+-- order as the write mapping's elseif chain. Falls back to CUSTOM when nothing matches.
+local function determine_operating_preset(power_on, custom_heating_curve_on, mode, heating_curve_heating,
+		heating_curve_cooling, operation_in_outlet, raw_sound_mode)
+	if not power_on then
+		return OPERATING_PRESET.OFF
+	elseif custom_heating_curve_on and mode == 1 and heating_curve_heating == 18 then -- 1 = heating, 18 = LH8
+		return OPERATING_PRESET.HEATING_THERMOSTAT
+	elseif not custom_heating_curve_on and mode == 1 then -- 1 = heating
+		return OPERATING_PRESET.HEATING_WEATHER
+	elseif not custom_heating_curve_on and mode == 0 and heating_curve_cooling == 18 and operation_in_outlet == 1 then -- 0 = cooling, 18 = CL9, 1 = outlet
+		return OPERATING_PRESET.ACTIVE_COOLING
+	elseif not custom_heating_curve_on and heating_curve_heating == 0 and raw_sound_mode == 0 then -- 0 = Off, 0 = standard
+		return OPERATING_PRESET.HEATING_UP_PROTOCOL
+	end
+
+	return OPERATING_PRESET.CUSTOM
+end
+
+-- Reverse of aurora2_pro_write_insmart.lua's enum_f32_sound_mode (raw p_368 -> SOUND_MODE).
+-- nil when the raw value does not correspond to any known SOUND_MODE (e.g. extra silent, which
+-- Aurora 2 does not support).
+local function determine_sound_mode(raw_sound_mode)
+	if raw_sound_mode == 0 then
+		return SOUND_MODE.STANDARD
+	elseif raw_sound_mode == 1 then
+		return SOUND_MODE.BOOST
+	elseif raw_sound_mode == 2 then
+		return SOUND_MODE.SILENT
+	end
+
+	return nil
+end
+
 return function(p)
 	local hz_f32_compressor_frequency = p.p_325:unwrap_or(0.0)
 	local degrees_f32_supply_temp = p.p_290:unwrap_or(0.0)
@@ -40,6 +75,8 @@ return function(p)
 	-- 1 boost
 	-- 2 silent
 
+	local power_on = p.p_357 == 1
+
 	------------------------------------------------------------
 	-- Heating / cooling mode selection
 	------------------------------------------------------------
@@ -48,6 +85,8 @@ return function(p)
 	local custom_heating_curve = p.p_418
 	-- Off
 	-- On
+
+	local custom_heating_curve_on = custom_heating_curve == 0 -- L27 zero means on
 
 	local heating_curve_cooling = p.p_369
 	-- 0  Off
@@ -187,7 +226,9 @@ return function(p)
 		--------------------------------------------------------
 		degrees_f32_set_water_temp             = degrees_f32_set_water_temp,
 		enum_f32_heating_mode                  = mode,
-		enum_f32_sound_mode                    = sound_mode,
+		enum_f32_sound_mode                    = determine_sound_mode(sound_mode),
+		enum_f32_operating_mode                = determine_operating_preset(power_on, custom_heating_curve_on, mode,
+				heating_curve_heating, heating_curve_cooling, operation_in_outlet, sound_mode),
 
 		--------------------------------------------------------
 		-- Temperatures
