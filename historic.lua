@@ -25,6 +25,8 @@ return function(p)
 		kwh_f32_electric_energy                = p.kwh_f32_electric_energy,
 		degrees_f32_heating_start_ambient_temp = p.degrees_f32_heating_start_ambient_temp,
 		kw_f32_thermal_power                   = p.kw_f32_thermal_power,
-		kw_f32_electric_power                  = p.kw_f32_electric_power
+		kw_f32_electric_power                  = p.kw_f32_electric_power,
+		enum_f32_sound_mode                    = p.enum_f32_sound_mode,
+		enum_f32_operating_mode                = p.enum_f32_operating_mode
 	}
 end
