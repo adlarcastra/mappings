@@ -178,6 +178,14 @@ return function(current_data, parameter_name, new_value)
 
 			return {}
 		end,
+		degrees_f32_heating_start_ambient_temp = function(current_data, value)
+			local heating_start_ambient_temp = current_data.p_677 -- degrees
+			if heating_start_ambient_temp ~= value then
+				return { { "677", value } }
+			end
+
+			return {}
+		end,
 	}
 
 	local mapping = mappings[parameter_name]

@@ -118,7 +118,7 @@ return function(current_data, parameter_name, new_value)
 			-- 1 boost
 			-- 2 silent
 
-		-- Aurora 2 updates this automatically if there is a heating curve active
+			-- Aurora 2 updates this automatically if there is a heating curve active
 			local set_water_temp_heating = current_data.p_593
 
 			local chosen_curve_heating = current_data["arg:user_curve_heating"] -- CURVE_HEATING
@@ -229,6 +229,14 @@ return function(current_data, parameter_name, new_value)
 
 			if sound_mode ~= target then
 				return { { "368", target } }
+			end
+
+			return {}
+		end,
+		degrees_f32_heating_start_ambient_temp = function(current_data, value)
+			local heating_start_ambient_temp = current_data.p_341 -- degrees
+			if heating_start_ambient_temp ~= value then
+				return { { "341", value } }
 			end
 
 			return {}

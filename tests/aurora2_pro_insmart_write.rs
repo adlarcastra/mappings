@@ -153,6 +153,26 @@ fn sound_mode_already_matching_is_a_no_op() {
 }
 
 #[test]
+fn heating_start_ambient_temp_writes_new_value() {
+    let changes = write(
+        &fixture(&[("p_341", 5.0)]),
+        "degrees_f32_heating_start_ambient_temp",
+        10.0,
+    );
+    assert_eq!(changes, vec![("341".to_string(), 10.0)]);
+}
+
+#[test]
+fn heating_start_ambient_temp_is_a_no_op_when_already_matching() {
+    let changes = write(
+        &fixture(&[("p_341", 10.0)]),
+        "degrees_f32_heating_start_ambient_temp",
+        10.0,
+    );
+    assert!(changes.is_empty());
+}
+
+#[test]
 fn sound_mode_extra_silent_is_unsupported() {
     let result: Result<_, _> = {
         let script = read_script("insmart/aurora2_pro_write_insmart.lua");
