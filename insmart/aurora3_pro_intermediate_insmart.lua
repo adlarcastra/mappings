@@ -9,6 +9,7 @@ local OPERATING_PRESET = {
 	HEATING_WEATHER     = 3,       -- power on, mode heating, zone1high customerchoice, zone1low customerchoice, typetempsetting heatingcurvecontrol
 	ACTIVE_COOLING      = 4,       -- power on, mode cooling
 	HEATING_UP_PROTOCOL = 5,       -- power on, typetempsetting targetlwt
+	HEATING_WEATHER_CUSTOM = 6,
 }
 
 return function(p)

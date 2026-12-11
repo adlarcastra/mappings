@@ -9,6 +9,7 @@ local OPERATING_PRESET = {
 	HEATING_WEATHER     = 3, -- power on, mode heating, Custom stooklijn verwarmen buiten 1 = user arg, Custom stooklijn verwarmen buiten 2 = user arg, Custom curve verwarmen water temp 1 = user arg, Custom curve verwarmen water temp 2 = user arg
 	ACTIVE_COOLING      = 4, -- power on, mode cooling
 	HEATING_UP_PROTOCOL = 5, -- not available
+	HEATING_WEATHER_CUSTOM = 6, --
 }
 
 local SOUND_MODE = {

@@ -9,6 +9,8 @@ local OPERATING_PRESET = {
 	HEATING_WEATHER     = 3,       -- power on, l27 1, mode heating, chosen heating curve
 	ACTIVE_COOLING      = 4,       -- power on, l27 1, mode cooling, heating curve cl9, p116 outlet
 	HEATING_UP_PROTOCOL = 5,       -- power on, l27 1, heating curve off, set temp customer, sound mode standard
+	HEATING_WEATHER_CUSTOM = 6, --
+
 }
 
 local HEATING_MODE = {

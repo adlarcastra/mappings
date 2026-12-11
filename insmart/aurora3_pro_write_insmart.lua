@@ -3,12 +3,13 @@
 -- parameter_name + value -> insmart api calls
 
 local OPERATING_PRESET = {
-	CUSTOM              = 0, -- read only: device matches no preset (manual change, failed rollback, ...)
-	OFF                 = 1, -- power off
-	HEATING_THERMOSTAT  = 2, -- power on, mode heating, zone1high custom, zone1low custom, typetempsetting heatingcurvecontrol
-	HEATING_WEATHER     = 3, -- power on, mode heating, zone1high customerchoice, zone1low customerchoice, typetempsetting heatingcurvecontrol
-	ACTIVE_COOLING      = 4, -- power on, mode cooling
-	HEATING_UP_PROTOCOL = 5, -- power on, typetempsetting targetlwt
+	CUSTOM                 = 0, -- read only: device matches no preset (manual change, failed rollback, ...)
+	OFF                    = 1, -- power off
+	HEATING_THERMOSTAT     = 2, -- power on, mode heating, zone1high custom, zone1low custom, typetempsetting heatingcurvecontrol
+	HEATING_WEATHER        = 3, -- power on, mode heating, zone1high customerchoice, zone1low customerchoice, typetempsetting heatingcurvecontrol
+	ACTIVE_COOLING         = 4, -- power on, mode cooling
+	HEATING_UP_PROTOCOL    = 5, -- power on, typetempsetting targetlwt
+	HEATING_WEATHER_CUSTOM = 6,
 }
 
 local SOUND_MODE = {
