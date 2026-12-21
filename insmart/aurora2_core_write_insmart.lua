@@ -43,6 +43,16 @@ local CURVE_HEATING = {
 -- local function curve_heating_to_bdk_register(curve_heating)
 -- end
 
+-- Reads a user-chosen value sent as `user_values` (exposed here under an `arg:` prefix).
+-- Missing keys resolve to NaN, so refuse those instead of writing NaN to the device.
+local function require_arg(current_data, name)
+	local value = current_data["arg:" .. name]
+	if value == nil or value ~= value then
+		error("Missing user value: " .. name)
+	end
+	return value
+end
+
 return function(current_data, parameter_name, new_value)
 	local mappings = {
 		enum_f32_operating_mode = function(current_data, value)
@@ -74,12 +84,12 @@ return function(current_data, parameter_name, new_value)
 			local custom_curve_set_temp_left         = current_data.p_633
 			local custom_curve_set_temp_right        = current_data.p_634
 
-			local chosen_curve_heating               = current_data["arg:user_curve_heating"]            -- CURVE_HEATING
+			local chosen_curve_heating               = current_data["arg:enum_f32_heating_curve_preset"]            -- CURVE_HEATING
 
-			local chosen_custom_curve_ambient_left   = current_data["arg:user_custom_curve_ambient_left"] -- 1
-			local chosen_custom_curve_set_temp_left  = current_data["arg:user_custom_curve_set_temp_left"] -- 1
-			local chosen_custom_curve_ambient_right  = current_data["arg:user_custom_curve_ambient_right"] -- 2
-			local chosen_custom_curve_set_temp_right = current_data["arg:user_custom_curve_set_temp_right"] -- 2
+			local chosen_custom_curve_ambient_left   = current_data["arg:degrees_f32_heating_curve_ambient_left"] -- 1
+			local chosen_custom_curve_set_temp_left  = current_data["arg:degrees_f32_heating_curve_set_temp_left"] -- 1
+			local chosen_custom_curve_ambient_right  = current_data["arg:degrees_f32_heating_curve_ambient_right"] -- 2
+			local chosen_custom_curve_set_temp_right = current_data["arg:degrees_f32_heating_curve_set_temp_right"] -- 2
 
 			if value == OPERATING_PRESET.OFF then
 				if power_on then
@@ -118,6 +128,11 @@ return function(current_data, parameter_name, new_value)
 				if mode ~= 1 then -- 1 = heating
 					table.insert(changes, { "363", 2 })
 				end
+				chosen_custom_curve_ambient_left = require_arg(current_data, "degrees_f32_heating_curve_ambient_left")
+				chosen_custom_curve_set_temp_left = require_arg(current_data, "degrees_f32_heating_curve_set_temp_left")
+				chosen_custom_curve_ambient_right = require_arg(current_data, "degrees_f32_heating_curve_ambient_right")
+				chosen_custom_curve_set_temp_right = require_arg(current_data, "degrees_f32_heating_curve_set_temp_right")
+
 				if custom_curve_ambient_left ~= chosen_custom_curve_ambient_left then
 					table.insert(changes, { "631", chosen_custom_curve_ambient_left })
 				end

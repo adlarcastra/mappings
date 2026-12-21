@@ -41,7 +41,7 @@ local CURVE_HEATING = {
 	HL8 = 16
 }
 
--- Maps the CURVE_HEATING enum (arg:user_curve_heating) to the device's p_370 value.
+-- Maps the CURVE_HEATING enum (arg:enum_f32_heating_curve_preset) to the device's p_370 value.
 -- p_370: 0 Uit, 1-8 HH1-HH8, 9-10 UNKNOWN, 11-18 LH1-LH8
 local function curve_heating_to_bdk_value(curve_heating)
 	if curve_heating == CURVE_HEATING.OFF then
@@ -53,6 +53,16 @@ local function curve_heating_to_bdk_value(curve_heating)
 	end
 
 	error("Aurora 2 does not support heating curve: " .. tostring(curve_heating))
+end
+
+-- Reads a user-chosen value sent as `user_values` (exposed here under an `arg:` prefix).
+-- Missing keys resolve to NaN, so refuse those instead of writing NaN to the device.
+local function require_arg(current_data, name)
+	local value = current_data["arg:" .. name]
+	if value == nil or value ~= value then
+		error("Missing user value: " .. name)
+	end
+	return value
 end
 
 return function(current_data, parameter_name, new_value)
@@ -123,9 +133,9 @@ return function(current_data, parameter_name, new_value)
 			-- Aurora 2 updates this automatically if there is a heating curve active
 			local set_water_temp_heating = current_data.p_593
 
-			local chosen_curve_heating = current_data["arg:user_curve_heating"] -- CURVE_HEATING
+			local chosen_curve_heating = current_data["arg:enum_f32_heating_curve_preset"] -- CURVE_HEATING
 
-			local chosen_set_temp_heating = current_data["arg:user_set_temp_heating"]
+			local chosen_set_temp_heating = current_data["arg:degrees_f32_set_water_temp"]
 
 			if value == OPERATING_PRESET.OFF then
 				if power_on then
@@ -162,6 +172,7 @@ return function(current_data, parameter_name, new_value)
 					table.insert(changes, { "363", 1 })
 				end
 
+				chosen_curve_heating = require_arg(current_data, "enum_f32_heating_curve_preset")
 				local bdk_curve_heating = curve_heating_to_bdk_value(chosen_curve_heating)
 				if curve_heating ~= bdk_curve_heating then
 					table.insert(changes, { "370", bdk_curve_heating })
@@ -200,6 +211,7 @@ return function(current_data, parameter_name, new_value)
 				if curve_heating ~= 0 then -- 0 = Off
 					table.insert(changes, { "370", 0 })
 				end
+				chosen_set_temp_heating = require_arg(current_data, "degrees_f32_set_water_temp")
 				if set_water_temp_heating ~= chosen_set_temp_heating then
 					table.insert(changes, { "593", chosen_set_temp_heating })
 				end

@@ -52,7 +52,7 @@ fn heating_weather_picks_hh_curve_register_value() {
         ("p_418", 1.0),
         ("p_363", 1.0),
         ("p_370", 5.0),
-        ("arg:user_curve_heating", 3.0), // CURVE_HEATING.HH3
+        ("arg:enum_f32_heating_curve_preset", 3.0), // CURVE_HEATING.HH3
     ]);
     let changes = write(&data, "enum_f32_operating_mode", 3.0);
     assert_eq!(changes, vec![("370".to_string(), 3.0)]);
@@ -65,7 +65,7 @@ fn heating_weather_picks_hl_curve_register_value() {
         ("p_418", 1.0),
         ("p_363", 1.0),
         ("p_370", 5.0),
-        ("arg:user_curve_heating", 10.0), // CURVE_HEATING.HL2
+        ("arg:enum_f32_heating_curve_preset", 10.0), // CURVE_HEATING.HL2
     ]);
     let changes = write(&data, "enum_f32_operating_mode", 3.0);
     assert_eq!(changes, vec![("370".to_string(), 12.0)]);
@@ -114,7 +114,7 @@ fn heating_up_protocol_turns_curve_off_and_applies_manual_temp() {
         ("p_370", 18.0),
         ("p_593", 20.0),
         ("p_368", 1.0), // not standard
-        ("arg:user_set_temp_heating", 25.0),
+        ("arg:degrees_f32_set_water_temp", 25.0),
     ]);
     let changes = write(&data, "enum_f32_operating_mode", 5.0);
     assert_eq!(
@@ -185,4 +185,31 @@ fn sound_mode_extra_silent_is_unsupported() {
         )
     };
     assert!(result.is_err());
+}
+
+fn write_err(
+    data: &std::collections::HashMap<String, Option<f32>>,
+    parameter_name: &str,
+    new_value: f64,
+) -> String {
+    let script = read_script("insmart/aurora2_pro_write_insmart.lua");
+    let translator = Translator::from_scripts(std::iter::empty(), std::iter::empty()).unwrap();
+    match translator.translate_write_direct::<f64, f64>(&script, data, parameter_name, new_value) {
+        Ok(result) => panic!("expected an error, got {:?}", result.0),
+        Err(error) => error.to_string(),
+    }
+}
+
+#[test]
+fn heating_weather_without_curve_user_value_is_refused() {
+    let data = fixture(&[("p_357", 1.0), ("p_363", 2.0)]);
+    let error = write_err(&data, "enum_f32_operating_mode", 3.0);
+    assert!(error.contains("Missing user value: enum_f32_heating_curve_preset"), "{error}");
+}
+
+#[test]
+fn heating_up_protocol_without_set_temp_user_value_is_refused() {
+    let data = fixture(&[("p_357", 1.0), ("p_593", 20.0)]);
+    let error = write_err(&data, "enum_f32_operating_mode", 5.0);
+    assert!(error.contains("Missing user value: degrees_f32_set_water_temp"), "{error}");
 }

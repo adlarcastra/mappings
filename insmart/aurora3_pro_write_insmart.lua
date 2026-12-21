@@ -40,7 +40,7 @@ local CURVE_HEATING = {
 	HL8 = 16
 }
 
--- Maps the CURVE_HEATING enum (arg:user_curve_heating) to an Aurora 3 (register id, raw value)
+-- Maps the CURVE_HEATING enum (arg:enum_f32_heating_curve_preset) to an Aurora 3 (register id, raw value)
 -- pair. Unlike Aurora 2 (single p_370 register for all 16 curves), Aurora 3 splits this across
 -- two independent registers: HH1-HH8 live on p_618 (raw 1-8), HL1-HL8 live on p_617 (raw 1-8).
 local function curve_heating_to_bdk_register(curve_heating)
@@ -51,6 +51,16 @@ local function curve_heating_to_bdk_register(curve_heating)
 	end
 
 	error("Aurora 3 does not support heating curve: " .. tostring(curve_heating))
+end
+
+-- Reads a user-chosen value sent as `user_values` (exposed here under an `arg:` prefix).
+-- Missing keys resolve to NaN, so refuse those instead of writing NaN to the device.
+local function require_arg(current_data, name)
+	local value = current_data["arg:" .. name]
+	if value == nil or value ~= value then
+		error("Missing user value: " .. name)
+	end
+	return value
 end
 
 return function(current_data, parameter_name, new_value)
@@ -79,8 +89,8 @@ return function(current_data, parameter_name, new_value)
 
 			local set_water_temp_heating = current_data.p_593
 
-			local chosen_curve_heating = current_data["arg:user_curve_heating"] -- CURVE_HEATING
-			local chosen_set_temp_heating = current_data["arg:user_set_temp_heating"]
+			local chosen_curve_heating = current_data["arg:enum_f32_heating_curve_preset"] -- CURVE_HEATING
+			local chosen_set_temp_heating = current_data["arg:degrees_f32_set_water_temp"]
 
 			if value == OPERATING_PRESET.OFF then
 				if power_on then
@@ -120,6 +130,7 @@ return function(current_data, parameter_name, new_value)
 					table.insert(changes, { "629", 1 })
 				end
 
+				chosen_curve_heating = require_arg(current_data, "enum_f32_heating_curve_preset")
 				local curve_register, curve_value = curve_heating_to_bdk_register(chosen_curve_heating)
 				local curve_current = curve_register == "618" and zone1_high or zone1_low
 				if curve_current ~= curve_value then
@@ -147,6 +158,7 @@ return function(current_data, parameter_name, new_value)
 				if type_temp_setting ~= 0 then -- 0 = target LWT
 					table.insert(changes, { "629", 0 })
 				end
+				chosen_set_temp_heating = require_arg(current_data, "degrees_f32_set_water_temp")
 				if set_water_temp_heating ~= chosen_set_temp_heating then
 					table.insert(changes, { "593", chosen_set_temp_heating })
 				end
