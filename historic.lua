@@ -27,6 +27,7 @@ return function(p)
 		kw_f32_thermal_power                   = p.kw_f32_thermal_power,
 		kw_f32_electric_power                  = p.kw_f32_electric_power,
 		enum_f32_sound_mode                    = p.enum_f32_sound_mode,
-		enum_f32_operating_mode                = p.enum_f32_operating_mode
+		enum_f32_operating_mode                = p.enum_f32_operating_mode,
+		onoff_f32_has_thermostat               = p.onoff_f32_has_thermostat
 	}
 end

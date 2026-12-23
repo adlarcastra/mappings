@@ -117,6 +117,10 @@ return function(p)
 		degrees_f32_outside_temp               = p.p_22,
 		degrees_f32_return_temp                = degrees_f32_return_temp,
 		degrees_f32_room_temp                  = p.p_9,
+		-- 1 when an OpenTherm thermostat reports a room temperature (p_9).
+		-- On/off thermostats send no OpenTherm data, so they count as no thermostat.
+		-- unwrap_or works on both translator versions (Value wrapper and NaN sentinel).
+		onoff_f32_has_thermostat               = (p.p_9:unwrap_or(-9999) ~= -9999) and 1 or 0,
 		degrees_f32_supply_temp                = degrees_f32_supply_temp,
 
 		--------------------------------------------------------
